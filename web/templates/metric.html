@@ -1,6 +1,7 @@
-{% extends "base.html" %}
+{% extends "base.html.j2" %}
 {% import "_macros.html" as m %}
 {% import "_charts.html" as c %}
+{% import "_parts.html" as parts %}
 
 {% macro sort_link(column, label) -%}
   {% set active = detail_filters.sort == column %}
@@ -29,12 +30,7 @@
     </div>
   </div>
   <div class="col-12 col-lg-9">
-    <div class="card h-100">
-      <div class="card-body">
-        <div class="card-label">Trend</div>
-        {{ c.trend(trend) }}
-      </div>
-    </div>
+    {{ parts.trend_card(trend, ranges, days) }}
   </div>
 </div>
 
@@ -77,6 +73,7 @@
 {% endif %}
 
 <form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('dashboard.metric', metric_id=metric.metric_id) }}">
+  {{ parts.keep_range() }}
   <input type="hidden" name="sort" value="{{ detail_filters.sort }}">
   <input type="hidden" name="order" value="{{ 'desc' if detail_filters.descending else 'asc' }}">
   <div class="col-12 col-lg-3">

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html.j2" %}
 {% import "_macros.html" as m %}
 {% import "_charts.html" as c %}
 {% import "_parts.html" as parts %}
@@ -15,7 +15,7 @@
 {% else %}
   {{ parts.filter_bar('dashboard.metrics', card, filters) }}
 {% endif %}
-{{ parts.score_and_trend(card.overall, trend) }}
+{{ parts.score_and_trend(card.overall, trend, ranges, days) }}
 
 {% if filters.domain %}
   {{ parts.status_cards('dashboard.domain', card, filters, {'name': filters.domain|slug}) }}

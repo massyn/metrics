@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 
+import pandas as pd
 from flask import (
     Blueprint,
     current_app,
@@ -22,6 +24,37 @@ from web.scorecard import Filters, build, slug, to_file_results, to_metrics
 
 bp = Blueprint("dashboard", __name__)
 
+# how far back the trend can go, in days; None is all time
+RANGES = (14, 30, 90, 180, 365, None)
+
+
+def chosen_range() -> int | None:
+    value = request.args.get("days", "")
+    if value == "all":
+        return None
+    return int(value) if value.isdecimal() and int(value) in RANGES else RANGES[0]
+
+
+def in_range(history: pd.DataFrame) -> pd.DataFrame:
+    """The history within the chosen range, counted back from the latest run."""
+    days = chosen_range()
+    if days is None:
+        return history
+    start = history["datestamp"].max() - timedelta(days=days)
+    return history[history["datestamp"] > start]
+
+
+@bp.url_defaults
+def keep_range(endpoint: str, values: dict) -> None:
+    """Links between the dashboard pages keep the chosen range."""
+    if "days" in request.args:
+        values.setdefault("days", request.args["days"])
+
+
+@bp.context_processor
+def ranges() -> dict[str, object]:
+    return {"ranges": RANGES, "days": chosen_range()}
+
 
 @bp.errorhandler(ResultsError)
 def no_results(error: ResultsError) -> tuple[str, int]:
@@ -38,7 +71,7 @@ def results_page(template: str, domain: str = "") -> str:
         template,
         card=card,
         filters=filters,
-        trend=trend(history, shown),
+        trend=trend(in_range(history), shown),
         datestamp=latest["datestamp"].max(),
     )
 
@@ -79,7 +112,7 @@ def metric(metric_id: str) -> str | Response:
         "metric.html",
         metric=found,
         files=to_file_results(rows, detail),
-        trend=trend(history, {metric_id}),
+        trend=trend(in_range(history), {metric_id}),
         about=detail.iloc[0].to_dict() if len(detail) else {},
         page=build_detail(detail, filters, current_app.config["PAGE_SIZE"]),
         detail_filters=filters,

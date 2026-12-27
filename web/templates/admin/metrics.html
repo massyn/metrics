@@ -1,0 +1,64 @@
+{% extends "base.html.j2" %}
+
+{% block title %}Metrics - Cyber Metrics{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active" aria-current="page">Metrics</li>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('admin.last_run') }}" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-journal-text me-1"></i>Last run</a>
+<form method="post" action="{{ url_for('admin.run_metrics') }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Run metrics</button>
+</form>
+{% endblock %}
+
+{% block content %}
+{% for filename in broken %}
+  <div class="alert alert-danger">Could not load {{ filename }}</div>
+{% endfor %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <input type="search" id="collectorFilter" class="form-control collector-filter" placeholder="Filter metrics" autocomplete="off">
+  <select class="form-select w-auto" data-filter-key="domain" aria-label="Domain">
+    <option value="">All domains</option>
+    {% for domain in domains %}<option>{{ domain }}</option>{% endfor %}
+  </select>
+  <select class="form-select w-auto" data-filter-key="state" aria-label="Data">
+    <option value="">All metrics</option>
+    <option>With data</option>
+    <option>No data</option>
+    <option>In error</option>
+  </select>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th scope="col">Metric</th><th scope="col">File</th><th scope="col">Domain</th><th scope="col">Score</th></tr>
+      </thead>
+      <tbody>
+        {% for name, metric, score, state in rows %}
+          <tr class="clickable-row" data-href="{{ url_for('metric_admin.edit', name=name) }}"
+              data-domain="{{ metric.domain }}" data-state="{{ 'No data' if state == 'Not run' else state }}"
+              data-filter="{{ (metric.title ~ ' ' ~ name ~ ' ' ~ metric.domain ~ ' ' ~ metric.tags | join(' ')) | lower }}">
+            <td><a href="{{ url_for('metric_admin.edit', name=name) }}">{{ metric.title }}</a></td>
+            <td><code class="text-body">{{ name }}</code></td>
+            <td>{{ metric.domain }}</td>
+            <td>
+              {% if score is not none %}
+                <span class="badge {{ 'text-bg-success' if score >= metric.slo else 'text-bg-warning' if score >= metric.slo_min else 'text-bg-danger' }}">{{ '%.1f' | format(score * 100) }}%</span>
+              {% else %}
+                <span class="badge {{ 'text-bg-danger' if state == 'In error' else 'bg-light text-secondary border' }}">{{ state }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div id="collectorNoResults" class="empty-state d-none"><p>No metrics match your filter.</p></div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='collectors.js') }}"></script>{% endblock %}

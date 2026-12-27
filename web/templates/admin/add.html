@@ -1,0 +1,48 @@
+{% extends "base.html.j2" %}
+
+{% block title %}Add collector - Cyber Metrics{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.sources') }}">Collectors</a></li>
+<li class="breadcrumb-item active" aria-current="page">Add</li>
+{% endblock %}
+
+{% block content %}
+<div class="input-group mb-3 collector-filter">
+  <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+  <input type="search" id="collectorFilter" class="form-control" placeholder="Filter collectors" aria-label="Filter collectors" autofocus>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 ccm-table-clickable">
+      <thead class="table-light">
+        <tr><th scope="col">Collector</th><th scope="col">Settings</th></tr>
+      </thead>
+      <tbody>
+        {% for source in sources %}
+          <tr class="clickable-row" data-href="{{ url_for('admin.source', key=source.key) }}"
+              data-filter="{{ (source.title ~ ' ' ~ source.key) | lower }}">
+            <td>
+              <a class="fw-semibold text-body text-decoration-none" href="{{ url_for('admin.source', key=source.key) }}">{{ source.title }}</a>
+              <div class="text-muted small">{{ source.key }}</div>
+            </td>
+            <td>
+              {% if source.fields %}
+                <span class="badge bg-light text-secondary border">{{ source.fields | length }} field{{ 's' if source.fields | length != 1 }}</span>
+                {% set hidden = source.fields | selectattr('secret') | list | length %}
+                {% if hidden %}<span class="badge bg-light text-secondary border"><i class="bi bi-lock-fill me-1"></i>{{ hidden }} secret{{ 's' if hidden != 1 }}</span>{% endif %}
+              {% else %}
+                <span class="text-muted small">No credentials needed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="collectorNoResults" class="empty-state d-none"><p>No collectors match your filter.</p></div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='collectors.js') }}"></script>{% endblock %}

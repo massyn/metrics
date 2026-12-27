@@ -50,6 +50,7 @@ class MetricDefinition:
     params: tuple[tuple[str, int], ...] = ()
     # ids of the controls.massyn.net controls this metric measures
     controls: tuple[str, ...] = ()
+    active: bool = True  # metrics.py leaves an inactive metric out
 
     @property
     def name(self) -> str:
@@ -96,6 +97,7 @@ def parse_definition(text: str, filename: str) -> MetricDefinition:
         query=match.group(2).strip(),
         params=_params(raw.get("params"), filename),
         controls=tuple(str(control) for control in raw.get("controls") or []),
+        active=raw.get("active") is not False,
     )
 
 

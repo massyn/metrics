@@ -1,0 +1,19 @@
+{% extends "base.html.j2" %}
+
+{% block title %}Last run - Cyber Metrics{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.sources') }}">Collectors</a></li>
+<li class="breadcrumb-item active" aria-current="page">Last run</li>
+{% endblock %}
+
+{% block content %}
+<p>
+  {% if busy %}<span class="badge text-bg-primary">Running or queued</span>
+  {% elif finished %}
+    <span class="badge {{ 'text-bg-warning' if failed else 'text-bg-success' }}">{{ 'Finished with errors' if failed else 'Finished' }}</span>
+    <span class="text-muted small ms-1">{{ finished.strftime('%Y-%m-%d %H:%M') }}</span>
+  {% else %}<span class="text-muted">Nothing has run yet.</span>{% endif %}
+</p>
+{% if output %}<pre class="ccm-log">{{ output }}</pre>{% endif %}
+{% endblock %}

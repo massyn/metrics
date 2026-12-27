@@ -29,10 +29,12 @@
   </span>
 {%- endmacro %}
 
-{% macro bar(value, status) -%}
-  <svg class="domain-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="100" height="8" fill="#e8edf5"/>
-    <rect width="{{ (value * 100)|round(2) }}" height="8" fill="{{ DOTS[status] }}"/>
+{% macro bar(score) -%}
+  <svg class="domain-bar" width="100%" height="14" aria-hidden="true">
+    <rect x="0" y="3" width="33%" height="8" fill="{{ BANDS[0] }}"/>
+    <rect x="33.5%" y="3" width="33%" height="8" fill="{{ BANDS[1] }}"/>
+    <rect x="67%" y="3" width="33%" height="8" fill="{{ BANDS[2] }}"/>
+    <circle cx="{{ (score.position * 100)|round(2) }}%" cy="7" r="5.5" fill="{{ DOTS[score.status] }}" stroke="#fff" stroke-width="1.5"/>
   </svg>
 {%- endmacro %}
 
@@ -55,7 +57,7 @@
         <text x="0" y="170" font-size="11" fill="#64748b">{{ points[0].day }}</text>
         <text x="900" y="170" text-anchor="end" font-size="11" fill="#64748b">{{ points[-1].day }}</text>
       {% else %}
-        <text x="450" y="170" text-anchor="middle" font-size="11" fill="#64748b">{{ points[0].day }}: the line starts after a second day's run</text>
+        <text x="450" y="170" text-anchor="middle" font-size="11" fill="#64748b">{{ points[0].day }}</text>
       {% endif %}
     {% else %}
       <text x="450" y="85" text-anchor="middle" font-size="12" fill="#64748b">Nothing to plot</text>

@@ -1,12 +1,4 @@
-// Scorecard rows open the metric's detail page; filter drop-downs apply as soon as they change.
-document.querySelectorAll('.clickable-row').forEach((row) => {
-  row.addEventListener('click', (event) => {
-    if (!event.target.closest('a')) {
-      window.location = row.dataset.href;
-    }
-  });
-});
-
+// Filter drop-downs apply as soon as they change.
 document.querySelectorAll('select[data-autosubmit]').forEach((select) => {
   select.addEventListener('change', () => select.form.submit());
 });

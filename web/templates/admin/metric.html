@@ -1,0 +1,134 @@
+{% extends "base.html.j2" %}
+
+{% block title %}{{ metric.title }} - Cyber Metrics{% endblock %}
+
+{% block head %}<link href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" rel="stylesheet">{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('metric_admin.index') }}">Metrics</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ name }}</li>
+{% endblock %}
+
+{% macro field(id, label, value, type='text', width='col-12', step=none) %}
+<div class="{{ width }}">
+  <label class="form-label fw-semibold" for="{{ id }}">{{ label }}</label>
+  <input class="form-control" id="{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ value }}" {% if step %}step="{{ step }}" min="0"{% endif %}>
+</div>
+{% endmacro %}
+
+{% macro area(id, label, value, rows) %}
+<div class="col-12">
+  <label class="form-label fw-semibold" for="{{ id }}">{{ label }}</label>
+  <textarea class="form-control" id="{{ id }}" name="{{ id }}" rows="{{ rows }}">{{ value }}</textarea>
+</div>
+{% endmacro %}
+
+{% block content %}
+<form method="post" action="{{ url_for('metric_admin.save', name=name) }}" id="metricForm"
+      data-run-url="{{ url_for('metric_admin.run', name=name) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="tab" id="currentTab" value="{{ tab }}">
+
+  <div class="d-flex gap-2 align-items-center mb-3">
+    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+    <a href="{{ url_for('metric_admin.index') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+    <div class="form-check form-switch mb-0 ms-auto">
+      <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" value="1" {{ 'checked' if metric.active }}>
+      <label class="form-check-label" for="active">Active</label>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    {% for id, label in [('details', 'Details'), ('sql', 'SQL')] %}
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {{ 'active' if tab == id }}" data-bs-toggle="tab" data-bs-target="#{{ id }}-pane" data-tab="{{ id }}" type="button" role="tab">{{ label }}</button>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade {{ 'show active' if tab == 'details' }}" id="details-pane" role="tabpanel">
+      <div class="card"><div class="card-body"><div class="row g-3">
+        {{ field('title', 'Title', metric.title) }}
+        {{ field('domain', 'Domain', metric.domain, width='col-md-6') }}
+        {{ field('type', 'Type', metric.type, width='col-md-6') }}
+        {{ area('description', 'Description', metric.description, 4) }}
+        {{ area('how', 'How it is measured', metric.how, 4) }}
+        {{ field('slo_min', 'SLO minimum (%)', (metric.slo_min * 100) | round(4), 'number', 'col-md-4', 'any') }}
+        {{ field('slo', 'SLO target (%)', (metric.slo * 100) | round(4), 'number', 'col-md-4', 'any') }}
+        {{ field('weight', 'Weight', metric.weight, 'number', 'col-md-4', 'any') }}
+        {{ field('tags', 'Tags', metric.tags | join(', '), width='col-md-6') }}
+        {{ field('controls', 'Controls', metric.controls | join(', '), width='col-md-6') }}
+        {% set lines %}{% for key, value in metric.params %}{{ key }}: {{ value }}
+{% endfor %}{% endset %}
+        {{ area('params', 'Parameters', lines | trim, 2) }}
+      </div></div></div>
+    </div>
+
+    <div class="tab-pane fade {{ 'show active' if tab == 'sql' }}" id="sql-pane" role="tabpanel">
+      <div class="row g-3">
+        <div class="col-lg-9">
+          <div class="card">
+            <div class="card-header ccm-group-header d-flex justify-content-between align-items-center">
+              <span>SQL</span>
+              <button type="button" id="runButton" class="btn btn-outline-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Run</button>
+            </div>
+            <textarea class="form-control ccm-sql" id="query" name="query" rows="18" spellcheck="false">{{ metric.query }}</textarea>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="card h-100">
+            <div class="card-header ccm-group-header">Tables</div>
+            <div class="card-body">
+              <select id="tableSelect" class="form-select form-select-sm mb-2" aria-label="Table">
+                {% for table in tables %}<option>{{ table }}</option>{% endfor %}
+              </select>
+              <div id="columnList" class="ccm-columns"></div>
+              <script type="application/json" id="tableData">{{ tables | tojson }}</script>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="runError" class="alert alert-danger mt-3 d-none ccm-pre"></div>
+      <div id="results" class="d-none">
+        <div class="row g-3 mt-0">
+          <div class="col-lg-3">
+            <div class="card h-100 text-center"><div class="card-body">
+              <div class="text-uppercase text-muted small fw-semibold">Score</div>
+              <div id="score" class="display-6 fw-semibold"></div>
+              <div id="scoreCount" class="text-muted small"></div>
+            </div></div>
+          </div>
+          <div class="col-lg-9">
+            <div class="card h-100">
+              <div class="card-header ccm-group-header">Record</div>
+              <div class="card-body"><dl class="row mb-0" id="record"></dl></div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="failingOnly">
+            <label class="form-check-label small text-muted" for="failingOnly">Non-compliant only</label>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span id="pageInfo" class="text-muted small"></span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="previousPage" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="nextPage" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="card"><div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 ccm-data-table" id="resultTable"></table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sql/sql.min.js"></script>
+<script src="{{ url_for('static', filename='metric.js') }}"></script>
+{% endblock %}
