@@ -44,10 +44,11 @@ def data_folder() -> Path:
 
 
 def find(name: str) -> Path:
-    path = metric_paths(current_app.config["METRICS_PATH"]).get(name)
-    if path is None:
-        abort(404)
-    return path
+    # the name from the URL is only compared: the path comes from the folder's own list
+    for path in metric_paths(current_app.config["METRICS_PATH"]).values():
+        if path.stem == name:
+            return path
+    abort(404)
 
 
 def latest_scores() -> dict[str, float]:

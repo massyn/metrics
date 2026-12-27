@@ -49,13 +49,19 @@ def test_the_metrics_run_after_a_failed_collection_with_current_settings(
 def test_a_metrics_run_collects_nothing_and_is_not_a_full_run(
     env_file: Path, tmp_path: Path
 ) -> None:
-    only = collect.commands(env_file, [], metrics_only=True)
+    only = collect.commands(env_file, metrics_only=True)
     assert [Path(c[-1]).name for c in only] == ["metrics.py"]
     worker = Worker(env_file, tmp_path, lambda: True)
     worker.queue(METRICS)
     worker.queue("okta")
     worker.queue(METRICS)
     assert worker.queued == [METRICS, "okta"]
+
+
+def test_what_is_asked_for_goes_to_posture_in_its_environment(env_file: Path) -> None:
+    env = collect.child_env(env_file, ["okta", "teams.teams"], {})
+    assert env["POSTURE_INCLUDE"] == "okta,teams.teams"
+    assert "--include" not in collect.commands(env_file)[0]
 
 
 def test_only_a_source_or_table_can_be_asked_for() -> None:

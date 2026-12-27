@@ -38,17 +38,13 @@ def source_name(text: str) -> str:
     return text
 
 
-def commands(
-    env_file: Path, include: list[str], metrics_only: bool = False
-) -> list[list[str]]:
+def commands(env_file: Path, metrics_only: bool = False) -> list[list[str]]:
     metrics = [sys.executable, str(REPO_ROOT / "metrics.py")]
     if metrics_only:
         return [metrics]
     collect = [sys.executable, "-m", "posture.cli"]
     if env_file.is_file():
         collect += ["--env", str(env_file)]
-    if include:
-        collect += ["--include", *include]
     return [collect, metrics]
 
 
@@ -58,6 +54,7 @@ def child_env(
     """The settings as they are in the file now, under anything set in the shell."""
     env = {**EnvStore(env_file).read_all(), **shell, "PYTHONIOENCODING": "utf-8"}
     if include:
+        env["POSTURE_INCLUDE"] = ",".join(include)
         # otherwise posture adds these to the sources that were asked for
         env["POSTURE_ALSO"] = ""
     return env
@@ -115,7 +112,7 @@ def run(
         env = child_env(env_file, include, shell)
         status = 0
         with (folder / LOG_NAME).open("w", encoding="utf-8") as log:
-            for command in commands(env_file, include, metrics_only):
+            for command in commands(env_file, metrics_only):
                 with subprocess.Popen(
                     command,
                     cwd=REPO_ROOT,
@@ -153,7 +150,6 @@ def main(argv: list[str] | None = None) -> int:
         "--metrics-only", action="store_true", help="run the metrics without collecting"
     )
     parser.add_argument("--env-file", type=Path, default=REPO_ROOT / ".env")
-    parser.add_argument("--run-dir", type=Path, default=RUN_PATH)
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -165,8 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         args.env_file.resolve(),
         args.include,
         os.environ,
-        args.run_dir,
-        args.metrics_only,
+        metrics_only=args.metrics_only,
     )
 
 

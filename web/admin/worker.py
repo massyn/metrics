@@ -96,8 +96,6 @@ class Worker:
             str(REPO_ROOT / "collect.py"),
             "--env-file",
             str(self.env_file),
-            "--run-dir",
-            str(self.run_path),
         ]
         if source == METRICS:
             command.append("--metrics-only")
