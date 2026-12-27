@@ -11,14 +11,32 @@ You need Python 3.10 or later, and credentials for at least one tool that postur
 ```bash
 pip install -r requirements.txt
 cp -n .env.example .env     # then fill in your credentials
-posturecollect              # collect the data to data/source/
-python metrics.py           # score it and write data/*.parquet
+python collect.py           # collect to data/source/, then score it into data/*.parquet
 python dashboard.py         # view the results at http://127.0.0.1:5000
 ```
 
-[posture's docs](https://github.com/massyn/posture/blob/main/docs/index.md) list the credentials each tool needs. Fill in only the tools you use. Metrics for the others are skipped.
+[posture's docs](https://posture.massyn.net/collectors/) list the credentials each tool needs. Fill in only the tools you use. Metrics for the others are skipped.
 
-To build up a score history, run `./run.sh` once a day. It collects the data and then scores it.
+To build up a score history, run `python collect.py` once a day, or keep the dashboard running with `--admin`, which does it for you.
+
+## Admin pages
+
+```bash
+python dashboard.py --admin
+```
+
+This adds two pages to the dashboard:
+
+| Page | What you can do |
+|------|-----------------|
+| Collectors (`/admin/`) | Set up a tool's credentials, choose which of its tables to collect, see how fresh each one is, page through its rows and run a collection |
+| Metrics (`/admin/metrics/`) | Filter the metrics by domain and data, edit one, try its query against your data and see the score, and run `metrics.py` |
+
+While it runs, it collects once a day, and straight away when you save a collector's credentials. Each collection is followed by `metrics.py`.
+
+Credentials are saved to `.env` in clear text and are never displayed again. Saving a metric overwrites its file in `metrics/`, so use git to review or undo a change. There is no sign-in, so with `--admin` the dashboard only listens on your own machine.
+
+[More on the admin pages](web/README.md#collector-settings).
 
 The dashboard has no sign-in, so keep it on your own machine.
 

@@ -1,0 +1,440 @@
+/* Shared by the dashboard and the admin app. The layout is copied from ccm-flask's app.css. */
+
+/* ── Variables ────────────────────────────────────────────────────────────── */
+:root {
+  --sidebar-width: 220px;
+  --sidebar-bg: #0f1117;
+  --sidebar-border: #1e2330;
+  --sidebar-text: #8b95a8;
+  --sidebar-text-hover: #e2e8f0;
+  --sidebar-active-bg: #1e2a3a;
+  --sidebar-active-text: #60a5fa;
+  --sidebar-active-border: #3b82f6;
+  --topbar-height: 52px;
+  --topbar-bg: #ffffff;
+  --topbar-border: #e5e9f0;
+  --content-bg: #f3f6fb;
+  --section-label: #4b5563;
+}
+
+/* ── Reset / base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--content-bg);
+  color: #1e293b;
+}
+
+/* ── Layout shell ─────────────────────────────────────────────────────────── */
+.ccm-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+.ccm-sidebar {
+  width: var(--sidebar-width);
+  min-height: 100vh;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform 0.2s ease;
+}
+
+.ccm-sidebar-header {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--sidebar-border);
+  margin-bottom: 8px;
+}
+
+.ccm-wordmark {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #e2e8f0;
+  line-height: 1;
+}
+
+.ccm-wordmark-sub {
+  font-size: 0.68rem;
+  color: var(--sidebar-text);
+  letter-spacing: 0.04em;
+  margin-top: 3px;
+}
+
+/* Nav */
+.ccm-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px;
+  flex: 1;
+}
+
+.ccm-nav-item { margin: 1px 0; }
+
+.ccm-nav-divider {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin: 8px 12px;
+}
+
+.ccm-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 450;
+  transition: background 0.15s, color 0.15s;
+  border-left: 2px solid transparent;
+}
+
+.ccm-nav-link i {
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ccm-nav-link:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--sidebar-text-hover);
+}
+
+.ccm-nav-link.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+  border-left-color: var(--sidebar-active-border);
+  font-weight: 500;
+}
+
+/* ── Main area ────────────────────────────────────────────────────────────── */
+.ccm-main {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  /* A flex item will not shrink below its content by default. Without this, a chart or
+     table that has grown while the sidebar is collapsed keeps the page wider than the
+     window after the sidebar expands again. */
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Top bar */
+.ccm-topbar {
+  height: var(--topbar-height);
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--topbar-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  gap: 8px;
+}
+
+.ccm-topbar .breadcrumb-item,
+.ccm-topbar .breadcrumb-item a {
+  font-size: 0.85rem;
+  color: #64748b;
+  text-decoration: none;
+}
+
+/* The breadcrumb is the page title, so the current page is bold. */
+.ccm-topbar .breadcrumb-item.active { color: #1e293b; font-weight: 600; }
+
+/* Content */
+.ccm-content {
+  padding: 28px 32px;
+  flex: 1;
+}
+
+/* ── Page note ────────────────────────────────────────────────────────────── */
+/* One muted line of context above the content (a count, a rule). Not a title:
+   the breadcrumb names the page. */
+.page-note {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0 0 16px;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #1e293b;
+  padding: 14px 18px;
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.ccm-group-header {
+  background: #1e293b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ccm-group-header .text-muted {
+  color: #94a3b8 !important;
+}
+
+/* ── Placeholder / empty state ───────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 24px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.empty-state > i {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ── Clickable table rows ────────────────────────────────────────────────── */
+.ccm-table-clickable tbody tr.clickable-row {
+  cursor: pointer;
+}
+
+.ccm-table-clickable tbody tr.clickable-row:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+/* ── Mobile ───────────────────────────────────────────────────────────────── */
+@media (max-width: 991.98px) {
+  .ccm-sidebar {
+    transform: translateX(-100%);
+  }
+  .ccm-sidebar.open {
+    transform: translateX(0);
+  }
+  .ccm-main {
+    margin-left: 0;
+  }
+  .ccm-content {
+    padding: 20px 16px;
+  }
+}
+
+/* Forms: the Save, Cancel and Delete bar above every editor, and the width of a simple form (see _forms.html) */
+.ccm-form-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.ccm-form-narrow { max-width: 720px; margin-inline: auto; }
+
+
+/* the CSP blocks style attributes */
+.collector-filter { max-width: 360px; }
+
+/* ── Page title in the breadcrumb ─────────────────────────────────────────── */
+.ccm-topbar h1 {
+  display: inline;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ── Dashboard ────────────────────────────────────────────────────────────── */
+.run-date {
+  color: #8b95a8;
+  font-size: 0.875rem;
+}
+
+.card-label {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.gauge {
+  width: 100%;
+  max-width: 220px;
+}
+
+.trend {
+  width: 100%;
+  max-height: 200px;
+}
+
+.status-card {
+  border-width: 1px 1px 1px 5px;
+  text-decoration: none;
+}
+
+.status-good { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+.status-warning { border-color: #b45309; background: #fffbeb; color: #b45309; }
+.status-bad { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+
+.status-card.active {
+  box-shadow: 0 0 0 3px currentcolor;
+}
+
+.status-card .card-label {
+  color: inherit;
+}
+
+.status-count {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.domain-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.domain-row:hover {
+  background: #eef4ff;
+}
+
+.domain-name {
+  width: 9rem;
+}
+
+.domain-value {
+  width: 3.5rem;
+  text-align: right;
+  font-weight: 600;
+}
+
+.domain-bar {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+
+.metric-table {
+  table-layout: fixed;
+}
+
+.metric-table th {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.col-score { width: 12rem; }
+
+.metric-title {
+  font-weight: 600;
+  text-decoration: none;
+  color: #1e293b;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: #eef1f7;
+  color: #475569;
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.tag-pill.active {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.score-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.detail-cell {
+  max-width: 48rem;
+  word-break: break-word;
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.sortable[data-order="asc"]::after {
+  content: " ▲";
+}
+
+th.sortable[data-order="desc"]::after {
+  content: " ▼";
+}
+
+.domain-heading th {
+  background: #f8fafc;
+}
+
+.score-value {
+  display: inline-block;
+  width: 3.75rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ── Table browser ────────────────────────────────────────────────────────── */
+.ccm-data-table { font-size: 0.8rem; }
+.ccm-cell { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Run log ──────────────────────────────────────────────────────────────── */
+.ccm-log {
+  max-height: 70vh;
+  overflow: auto;
+  padding: 12px 16px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+/* ── Metric editor ────────────────────────────────────────────────────────── */
+.ccm-sql { font-family: monospace; font-size: 0.8rem; }
+.CodeMirror { height: 420px; font-size: 0.8rem; }
+.ccm-columns { max-height: 370px; overflow: auto; font-family: monospace; }
+.ccm-pre { white-space: pre-wrap; font-family: monospace; font-size: 0.8rem; }

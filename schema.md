@@ -124,7 +124,7 @@ The file format is described in [metrics/README.md](metrics/README.md).
 
 ## Source data
 
-[posture](https://github.com/massyn/posture)'s `posturecollect` writes one Parquet file per table. [posture's docs](https://github.com/massyn/posture/blob/main/docs/index.md) list every source, table and column, and the credentials each one needs.
+[posture](https://github.com/massyn/posture)'s `posturecollect` writes one Parquet file per table. [posture's docs](https://posture.massyn.net/collectors/) list every source, table and column, and the credentials each one needs.
 
 What matters to the metrics:
 

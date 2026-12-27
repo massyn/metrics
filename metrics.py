@@ -5,6 +5,7 @@ python metrics.py --metric vm_posture_urgent --debug       # work on one metric;
 
 detail.parquet   one row per resource per metric, replaced on every run
 summary.parquet  one row per metric per day; today's rows are replaced, older days are kept
+errors.json      {file name: why it failed}, kept up to date once anything has failed
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import fnmatch
+import json
 import logging
 import os
 import sys
@@ -120,6 +122,16 @@ def write_parquet(frame: pd.DataFrame, path: Path) -> None:
     logger.info("Wrote %d rows to %s", len(frame), path)
 
 
+def write_errors(runs: list[MetricRun], folder: Path) -> None:
+    """Which files failed, for the admin pages: a failed one has no rows in the results."""
+    errors = {r.definition.filename: "; ".join(r.errors) for r in runs if r.errors}
+    path = folder / "errors.json"
+    # nothing to say and nothing to clear: don't create the output folder for it
+    if errors or path.is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(errors, indent=2), encoding="utf-8")
+
+
 def select(
     definitions: list[MetricDefinition], patterns: list[str]
 ) -> list[MetricDefinition]:
@@ -221,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     definitions = load_definitions(args.metrics)
+    if not args.metric:
+        definitions = [d for d in definitions if d.active]
     if args.metric:
         definitions = select(definitions, args.metric)
         if not definitions:
@@ -238,6 +252,9 @@ def main(argv: list[str] | None = None) -> int:
                 len(run.detail),
                 run.detail.head(10).to_string(index=False),
             )
+
+    if not args.metric:
+        write_errors(runs, args.output)
 
     detail = build_detail(runs, datetime.datetime.now(datetime.timezone.utc).date())
     summary = summarise(detail)

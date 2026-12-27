@@ -2,9 +2,36 @@
 {% import "_macros.html" as m %}
 {% import "_charts.html" as c %}
 
+{# the range, kept by forms that reload the page #}
+{% macro keep_range() -%}
+  {% if request.args.days %}<input type="hidden" name="days" value="{{ request.args.days }}">{% endif %}
+{%- endmacro %}
+
+{% macro trend_card(points, ranges, days) -%}
+  <div class="card h-100">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="card-label">Trend</div>
+        <form method="get" action="{{ request.path }}">
+          {% for key, value in request.args.items(multi=True) if key not in ('days', 'page') %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+          {% endfor %}
+          <select class="form-select form-select-sm w-auto mb-2" name="days" aria-label="Date range" data-autosubmit>
+            {% for option in ranges %}
+              <option value="{{ option or 'all' }}" {{ 'selected' if option == days }}>{{ 'Last %d days'|format(option) if option else 'All time' }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      {{ c.trend(points) }}
+    </div>
+  </div>
+{%- endmacro %}
+
 {% macro filter_bar(endpoint, card, filters, path={}) -%}
   {# the domain is part of the path, so it is left out of the query string #}
   <form class="d-flex flex-wrap align-items-center gap-2 mb-2" method="get" action="{{ url_for(endpoint, **path) }}">
+    {{ keep_range() }}
     {% if filters.status %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
     {% for tag in filters.tags %}<input type="hidden" name="tag" value="{{ tag }}">{% endfor %}
     <label class="visually-hidden" for="filter-type">Type</label>
@@ -30,7 +57,7 @@
   </div>
 {%- endmacro %}
 
-{% macro score_and_trend(score, points) -%}
+{% macro score_and_trend(score, points, ranges, days) -%}
   <div class="row g-3 mb-3">
     <div class="col-12 col-lg-3">
       <div class="card h-100 text-center">
@@ -41,12 +68,7 @@
       </div>
     </div>
     <div class="col-12 col-lg-9">
-      <div class="card h-100">
-        <div class="card-body">
-          <div class="card-label">Trend</div>
-          {{ c.trend(points) }}
-        </div>
-      </div>
+      {{ trend_card(points, ranges, days) }}
     </div>
   </div>
 {%- endmacro %}

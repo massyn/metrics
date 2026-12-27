@@ -1,0 +1,150 @@
+{% extends "base.html.j2" %}
+
+{% block title %}{{ source.title }} - Cyber Metrics{% endblock %}
+
+{% set trail = [('Collectors', url_for('admin.sources')), (source.title, none)] %}
+
+{% set saved = source.fields | selectattr('is_set') | list %}
+
+{% block content %}
+{% from "admin/_health.html" import badges %}
+<div class="ccm-form-narrow">
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    {% for key, label in [('tables', 'Tables'), ('credentials', 'Credentials')] if source.fields or key == 'tables' %}
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {{ 'active' if tab == key }}" type="button" role="tab" data-bs-toggle="tab"
+                data-bs-target="#{{ key }}-pane" aria-controls="{{ key }}-pane"
+                aria-selected="{{ 'true' if tab == key else 'false' }}">{{ label }}</button>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="tab-content">
+  {% if source.fields %}
+  <div class="tab-pane {{ 'show active' if tab == 'credentials' }}" id="credentials-pane" role="tabpanel">
+    <div class="ccm-form-bar">
+      <div class="d-flex gap-2">
+        <button type="submit" form="settings" class="btn btn-primary btn-sm">Save</button>
+        <a href="{{ url_for('admin.sources') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+      </div>
+      {% if saved %}
+        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#remove-all">
+          <i class="bi bi-trash me-1"></i>Remove collector
+        </button>
+      {% endif %}
+    </div>
+
+    <form id="settings" method="post" action="{{ url_for('admin.save', key=source.key) }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for heading, required in [('Connection settings', true), ('Optional settings', false)] %}
+        {% set group = source.fields | selectattr('required', 'equalto', required) | list %}
+        {% if group %}
+          <div class="card mb-3">
+            <div class="card-header ccm-group-header">{{ heading }}</div>
+            <div class="card-body">
+              {% for field in group %}
+                <div class="{{ 'mb-0' if loop.last else 'mb-3' }}">
+                  <label class="form-label fw-semibold" for="{{ field.name }}">
+                    {{ field.label }}
+                    {% if field.required %}<span class="text-danger ms-1">*</span>{% endif %}
+                    {% if field.secret %}<span class="badge bg-secondary ms-1"><i class="bi bi-lock-fill me-1"></i>Secret</span>{% endif %}
+                  </label>
+                  <input class="form-control" id="{{ field.name }}" name="{{ field.name }}"
+                         type="{{ 'password' if field.secret else 'text' }}" value="{{ field.value }}"
+                         autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore
+                         {% if field.secret and field.is_set %}placeholder="(saved: leave blank to keep it)"{% endif %}>
+                  <div class="form-text d-flex justify-content-between">
+                    <code class="text-secondary">{{ field.name }}</code>
+                    {% if field.is_set %}
+                      <button type="button" class="btn btn-link btn-sm link-danger p-0" data-bs-toggle="modal"
+                              data-bs-target="#remove-{{ field.name }}">Clear saved value</button>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="tab-pane {{ 'show active' if tab == 'tables' }}" id="tables-pane" role="tabpanel">
+    <form method="post" action="{{ url_for('admin.save_tables', key=source.key) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="ccm-form-bar">
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          <a href="{{ url_for('admin.sources') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        </div>
+        {% if activity %}
+          <span class="badge text-bg-primary">{{ activity }}</span>
+        {% elif collected %}
+          <button type="submit" form="run-now" class="btn btn-outline-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Run now</button>
+        {% endif %}
+      </div>
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th scope="col">Collect</th><th scope="col">Table</th><th scope="col">Age</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              {% for table in tables %}
+                <tr>
+                  <td><input class="form-check-input" type="checkbox" name="collect" value="{{ table.name }}"
+                             id="collect-{{ table.name }}" {{ 'checked' if not table.excluded }}></td>
+                  <td>
+                    {% if table.age %}
+                      <a href="{{ url_for('admin.table', key=source.key, name=table.name) }}"><code>{{ source.key }}_{{ table.name }}</code></a>
+                    {% else %}
+                      <label for="collect-{{ table.name }}"><code class="text-body">{{ source.key }}_{{ table.name }}</code></label>
+                    {% endif %}
+                  </td>
+                  <td>{{ table.age or '-' }}</td>
+                  <td><span class="badge {{ badges.get(table.status, 'bg-light text-secondary border') }}">{{ table.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </form>
+    <form id="run-now" method="post" action="{{ url_for('admin.run_one', key=source.key) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+  </div>
+  </div>
+</div>
+{% endblock %}
+
+{% macro confirm(id, title, body, action) %}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="{{ id }}-title">{{ title }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">{{ body }} This can't be undone.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{{ action }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">Remove</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block modals %}
+{% for field in saved %}
+  {{ confirm('remove-' ~ field.name, 'Clear ' ~ field.label | lower ~ '?', field.name ~ ' will be deleted from the settings.', url_for('admin.remove', key=source.key, name=field.name)) }}
+{% endfor %}
+{% if saved %}
+  {{ confirm('remove-all', 'Remove ' ~ source.title ~ '?', 'Every saved setting for this collector will be deleted.', url_for('admin.remove_all', key=source.key)) }}
+{% endif %}
+{% endblock %}

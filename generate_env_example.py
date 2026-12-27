@@ -44,6 +44,9 @@ SETTINGS = {
         ("VM_URGENT_AGED_DAYS", "urgent CVE is aged this long after publication (14)"),
         ("VM_NORMAL_AGED_DAYS", "normal CVE is aged this long after publication (30)"),
     ],
+    "dashboard.py --admin": [
+        ("COLLECTOR_STALE_HOURS", "age at which a collected table is stale (26)"),
+    ],
     "posturecollect": [
         ("POSTURE_INCLUDE", "only collect these sources or source.resource tables"),
         ("POSTURE_ALSO", "collect these as well as the configured sources"),

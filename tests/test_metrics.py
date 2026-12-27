@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -132,3 +133,18 @@ def test_history_written_with_slug_is_carried_over_as_filename(
     summary = pd.read_parquet(output / "summary.parquet")
     older = summary[summary["datestamp"] == datetime.date(2020, 1, 1)]
     assert older["filename"].tolist() == ["im_mfa_acme.sql"]
+
+
+def test_failed_files_are_recorded_until_they_work(
+    metrics_path: Path, data_path: Path, tmp_path: Path
+) -> None:
+    output = tmp_path / "out"
+    good = (metrics_path / "im_mfa_acme.sql").read_text(encoding="utf-8")
+    broken = metrics_path / "broken.sql"
+    broken.write_text(good.replace("SELECT", "SELEC"), encoding="utf-8")
+    run(metrics_path, data_path, output)
+    assert list(json.loads((output / "errors.json").read_text())) == ["broken.sql"]
+
+    broken.unlink()
+    run(metrics_path, data_path, output)
+    assert json.loads((output / "errors.json").read_text()) == {}

@@ -119,6 +119,18 @@ def test_trend_has_one_point_a_day_for_the_chosen_metrics() -> None:
     assert points[1].x == pytest.approx(points[0].x + (points[2].x - points[0].x) / 4)
 
 
+def test_the_trend_covers_the_chosen_range_and_links_keep_it(results: Path) -> None:
+    old = row("mfa", "Identity", ["okta"], 5, datestamp=datetime.date(2025, 12, 1))
+    pd.DataFrame([*ROWS, old]).to_parquet(results / "summary.parquet")
+    client = client_for(results)
+    for url in ("/", "/metric/mfa"):
+        assert "2025-12-01" not in client.get(url).text
+        assert "2025-12-01" not in client.get(f"{url}?days=nonsense").text
+        for days in ("90", "all"):
+            assert "2025-12-01" in client.get(f"{url}?days={days}").text
+    assert "/domain/email?days=90" in client.get("/?days=90").text
+
+
 def test_no_style_attributes_as_the_content_policy_blocks_them(results: Path) -> None:
     client = client_for(results)
     for url in ("/", "/domain/email", "/metric/mfa"):
