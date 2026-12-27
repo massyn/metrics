@@ -200,10 +200,10 @@ def save_tables(key: str) -> Response:
     try:
         save_exclusions(env_store(), found.key, found.resources, excluded)
     except (ValueError, OSError) as exc:
-        logger.exception("Could not save the tables of %s", key)
+        logger.exception("Could not save the tables of %s", found.title)
         flash(f"Not saved: {exc}", "danger")
     else:
-        logger.info("Saved the tables of %s", key)
+        logger.info("Saved the tables of %s", found.title)
         flash("Saved the tables to collect.", "success")
     return redirect(url_for(".source", key=key, tab="tables"))
 
@@ -215,7 +215,7 @@ def save(key: str) -> Response:
         written = save_source(env_store(), found, request.form)
     except (ValueError, OSError) as exc:
         # the message names the setting, never its value
-        logger.exception("Could not save the settings for %s", key)
+        logger.exception("Could not save the settings for %s", found.title)
         flash(f"Not saved: {exc}", "danger")
     else:
         if written:
@@ -232,8 +232,10 @@ def save(key: str) -> Response:
 
 @bp.post("/source/<key>/remove/<name>")
 def remove(key: str, name: str) -> Response:
-    if name not in {f.name for f in find_source(key).fields}:
+    field = next((f for f in find_source(key).fields if f.name == name), None)
+    if field is None:
         abort(404)
+    name = field.name
     try:
         env_store().delete(name)
     except OSError as exc:
@@ -252,9 +254,9 @@ def remove_all(key: str) -> Response:
         for field in found.fields:
             env_store().delete(field.name)
     except OSError as exc:
-        logger.exception("Could not remove the settings for %s", key)
+        logger.exception("Could not remove the settings for %s", found.title)
         flash(f"Not removed: {exc}", "danger")
         return redirect(url_for(".source", key=key, tab="credentials"))
-    logger.info("Removed the settings for %s", key)
+    logger.info("Removed the settings for %s", found.title)
     flash(f"Removed {found.title}.", "success")
     return redirect(url_for(".sources"))

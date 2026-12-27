@@ -2,12 +2,9 @@
 
 {% block title %}{{ metric.title }} - Cyber Metrics{% endblock %}
 
-{% block head %}<link href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" rel="stylesheet">{% endblock %}
+{% block head %}<link href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css" rel="stylesheet" integrity="sha256-60lOqXLSZh74b39qxlbdZ4bXIeScnBtG4euWfktvm/M=" crossorigin="anonymous">{% endblock %}
 
-{% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ url_for('metric_admin.index') }}">Metrics</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ name }}</li>
-{% endblock %}
+{% set trail = [('Metrics', url_for('metric_admin.index')), (name, none)] %}
 
 {% macro field(id, label, value, type='text', width='col-12', step=none) %}
 <div class="{{ width }}">
@@ -73,7 +70,7 @@
               <span>SQL</span>
               <button type="button" id="runButton" class="btn btn-outline-primary btn-sm"><i class="bi bi-play-fill me-1"></i>Run</button>
             </div>
-            <textarea class="form-control ccm-sql" id="query" name="query" rows="18" spellcheck="false">{{ metric.query }}</textarea>
+            <textarea class="form-control ccm-sql" id="query" name="query" rows="18" spellcheck="false" aria-label="SQL">{{ metric.query }}</textarea>
           </div>
         </div>
         <div class="col-lg-3">
@@ -119,7 +116,7 @@
           </div>
         </div>
         <div class="card"><div class="table-responsive">
-          <table class="table table-sm table-hover mb-0 ccm-data-table" id="resultTable"></table>
+          <table class="table table-sm table-hover mb-0 ccm-data-table" id="resultTable"><thead><tr><th scope="col">resource_id</th></tr></thead></table>
         </div></div>
       </div>
     </div>
@@ -128,7 +125,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js" integrity="sha256-BkTmQYxBKclYS5t3K4uL2wtPurHv2Eipi68f4Uc4HyI=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sql/sql.js" integrity="sha256-MW0m8ttfp9Q/IK7zWNcp/y01owNiup7fyeA2ugLuMPM=" crossorigin="anonymous"></script>
 <script src="{{ url_for('static', filename='metric.js') }}"></script>
 {% endblock %}

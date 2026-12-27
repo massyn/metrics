@@ -13,6 +13,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import time
@@ -28,6 +29,13 @@ logger = logging.getLogger("collect")
 REPO_ROOT = Path(__file__).resolve().parent
 RUN_PATH = REPO_ROOT / "data" / "collect"
 LOG_NAME, STATE_NAME, LOCK_NAME = "run.log", "state.json", "run.lock"
+
+
+def source_name(text: str) -> str:
+    """A source or source.table, so nothing else reaches posture's command line."""
+    if not re.fullmatch(r"\w+(\.\w+)?", text):
+        raise argparse.ArgumentTypeError(f"not a source or source.table: {text!r}")
+    return text
 
 
 def commands(
@@ -137,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--include",
         action="append",
+        type=source_name,
         default=[],
         help="only collect this source or source.table (may be repeated)",
     )

@@ -2,10 +2,7 @@
 
 {% block title %}Add collector - Cyber Metrics{% endblock %}
 
-{% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ url_for('admin.sources') }}">Collectors</a></li>
-<li class="breadcrumb-item active" aria-current="page">Add</li>
-{% endblock %}
+{% set trail = [('Collectors', url_for('admin.sources')), ('Add', none)] %}
 
 {% block content %}
 <div class="input-group mb-3 collector-filter">

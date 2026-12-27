@@ -2,10 +2,7 @@
 
 {% block title %}{{ source.title }} - Cyber Metrics{% endblock %}
 
-{% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ url_for('admin.sources') }}">Collectors</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ source.title }}</li>
-{% endblock %}
+{% set trail = [('Collectors', url_for('admin.sources')), (source.title, none)] %}
 
 {% set saved = source.fields | selectattr('is_set') | list %}
 

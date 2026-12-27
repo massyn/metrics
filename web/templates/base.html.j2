@@ -40,16 +40,16 @@
       </button>
       <nav aria-label="breadcrumb" class="ms-2">
         <ol class="breadcrumb mb-0">
-          {% block breadcrumb %}
-            <li class="breadcrumb-item"><a href="{{ url_for('dashboard.overview') }}">Overview</a></li>
-            {% for label, url in crumbs | default([]) %}
-              {% if url %}
-                <li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>
-              {% else %}
-                <li class="breadcrumb-item active" aria-current="page"><h1>{{ label }}</h1></li>
-              {% endif %}
-            {% endfor %}
-          {% endblock %}
+          {# a page sets crumbs to sit under Overview, or trail to replace it #}
+          {% for label, url in trail | default([('Overview', url_for('dashboard.overview'))] + crumbs | default([])) %}
+            {% if url %}
+              <li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>
+            {% elif trail is defined %}
+              <li class="breadcrumb-item active" aria-current="page">{{ label }}</li>
+            {% else %}
+              <li class="breadcrumb-item active" aria-current="page"><h1>{{ label }}</h1></li>
+            {% endif %}
+          {% endfor %}
         </ol>
       </nav>
       <div class="ms-auto">{% block topbar_actions %}{% endblock %}</div>

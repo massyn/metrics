@@ -122,7 +122,7 @@ byId('runButton').addEventListener('click', run);
 form.addEventListener('keydown', event => {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
-    run();
+    void run(); // run() reports its own errors
   }
 });
 byId('failingOnly').addEventListener('change', () => { page = 0; showRecord(showTable()[0]); });
@@ -133,7 +133,7 @@ byId('nextPage').addEventListener('click', () => { page += 1; showTable(); });
 // The SQL tab runs itself the first time it is seen.
 function seen() {
   if (editor) editor.refresh();
-  if (!result) run();
+  if (!result) void run();
 }
 document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('shown.bs.tab', () => {
   byId('currentTab').value = tab.dataset.tab;

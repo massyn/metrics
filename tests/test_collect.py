@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import time
@@ -55,6 +56,13 @@ def test_a_metrics_run_collects_nothing_and_is_not_a_full_run(
     worker.queue("okta")
     worker.queue(METRICS)
     assert worker.queued == [METRICS, "okta"]
+
+
+def test_only_a_source_or_table_can_be_asked_for() -> None:
+    assert collect.source_name("okta.user_roles") == "okta.user_roles"
+    for text in ("--env", "okta users", "a.b.c"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            collect.source_name(text)
 
 
 def test_a_second_run_cannot_take_the_lock(tmp_path: Path) -> None:

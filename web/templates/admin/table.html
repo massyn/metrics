@@ -2,11 +2,7 @@
 
 {% block title %}{{ source.key }}_{{ name }} - Cyber Metrics{% endblock %}
 
-{% block breadcrumb %}
-<li class="breadcrumb-item"><a href="{{ url_for('admin.sources') }}">Collectors</a></li>
-<li class="breadcrumb-item"><a href="{{ url_for('admin.source', key=source.key, tab='tables') }}">{{ source.title }}</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ source.key }}_{{ name }}</li>
-{% endblock %}
+{% set trail = [('Collectors', url_for('admin.sources')), (source.title, url_for('admin.source', key=source.key, tab='tables')), (source.key ~ '_' ~ name, none)] %}
 
 {% block content %}
 <p class="page-note">{{ '{:,}'.format(data.total) }} row{{ 's' if data.total != 1 }}</p>
