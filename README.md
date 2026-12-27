@@ -16,7 +16,7 @@ python metrics.py           # score it and write data/*.parquet
 python dashboard.py         # view the results at http://127.0.0.1:5000
 ```
 
-[posture's docs](https://github.com/massyn/posture/blob/main/docs/index.md) list the credentials each tool needs. Fill in only the tools you use. Metrics for the others are skipped.
+[posture's docs](https://posture.massyn.net/collectors/) list the credentials each tool needs. Fill in only the tools you use. Metrics for the others are skipped.
 
 To build up a score history, run `./run.sh` once a day. It collects the data and then scores it.
 

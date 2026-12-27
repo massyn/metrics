@@ -105,7 +105,7 @@ Write `src_<source>_<resource>` for a posture table, such as `src_okta_users`. B
 - Give a table an alias to qualify its columns: `FROM src_okta_users AS u`, then `u.id`. `src_okta_users.id` will not work.
 - Use `JOIN`, not a comma list: in `FROM src_a, src_b` the second name is not replaced.
 
-[schema.md](../schema.md) shows how results are built. Every table and column posture collects is listed in [posture's docs](https://github.com/massyn/posture/blob/main/docs/index.md).
+[schema.md](../schema.md) shows how results are built. Every table and column posture collects is listed in [posture's docs](https://posture.massyn.net/collectors/).
 
 ## Vulnerability urgency
 
