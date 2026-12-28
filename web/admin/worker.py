@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 ALL = ""  # a run of every configured source
 METRICS = ":metrics"  # the metrics alone; no source can have this name
-DAY = 86400
+DAY = 86400  # Unix time has no offset, so time // DAY changes at midnight UTC
 # a run that dies before recording itself must not be started again straight away
 RETRY_AFTER = 3600
 CHECK_EVERY = 60
@@ -54,13 +54,16 @@ class Worker:
             self._changed.notify()
 
     def is_due(self, now: float) -> bool:
-        """Whether the daily run should be queued."""
-        if now - self._last_daily < RETRY_AFTER or self.running == ALL:
+        """Whether today's run (by the UTC date) should be queued."""
+        today = now // DAY
+        # yesterday's attempt must not hold back the run at midnight
+        tried = self._last_daily // DAY == today
+        if self.running == ALL or (tried and now - self._last_daily < RETRY_AFTER):
             return False
         # the files count too: posturecollect may have been run some other way
         recorded = read_state(self.run_path).get("last_full_run", 0)
         last = max(recorded, self.collected_at())
-        return now - last >= DAY and self.has_collectors()
+        return last // DAY < today and self.has_collectors()
 
     def start(self, shell_env: Mapping[str, str]) -> None:
         """shell_env is the environment from before .env was loaded, so that each run

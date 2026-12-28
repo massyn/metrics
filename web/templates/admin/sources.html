@@ -30,7 +30,11 @@
             <td>
               <a class="fw-semibold text-body text-decoration-none" href="{{ url_for('admin.source', key=source.key, tab='tables') }}">{{ source.title }}</a>
             </td>
-            <td><span class="badge {{ badges.get(status, 'bg-light text-secondary border') }}">{{ status }}</span>{% if activity %} <span class="badge text-bg-primary">{{ activity }}</span>{% endif %}</td>
+            <td>
+              {# a run under way replaces the health; a queued one hasn't touched the data yet #}
+              {% if activity != 'Running' %}<span class="badge {{ badges.get(status, 'bg-light text-secondary border') }}">{{ status }}</span>{% endif %}
+              {% if activity %}<span class="badge text-bg-primary">{{ activity }}</span>{% endif %}
+            </td>
             <td>{{ fresh }} of {{ total }}</td>
           </tr>
         {% endfor %}

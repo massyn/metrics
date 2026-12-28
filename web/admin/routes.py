@@ -29,6 +29,7 @@ from web.admin.health import (
     table_path,
     table_states,
 )
+from web.admin.progress import DONE, QUEUED, run_state
 from web.admin.sources import (
     CONFIGURED,
     INCOMPLETE_STATUSES,
@@ -63,9 +64,11 @@ def worker() -> Worker:
 def activity(key: str) -> str:
     """What the worker is doing about a source: "Running", "Queued" or nothing."""
     if worker().running in (key, ALL):
-        return "Running"
+        state = run_state(current_app.config["RUN_PATH"] / LOG_NAME, key)
+        if state != DONE:
+            return state
     queued = worker().queued
-    return "Queued" if key in queued or ALL in queued else ""
+    return QUEUED if key in queued or ALL in queued else ""
 
 
 def find_source(key: str) -> Source:
