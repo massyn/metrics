@@ -2,7 +2,7 @@
 
 python dashboard.py             the dashboard
 python dashboard.py --admin     and the pages that set up posture's collectors in .env,
-                                collecting once a day while it runs
+                                collecting daily after midnight UTC while it runs
 """
 
 from __future__ import annotations

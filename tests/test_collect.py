@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -89,27 +88,43 @@ def test_the_queue_has_no_duplicates_and_a_full_run_covers_the_rest(
     assert worker.queued == [ALL]
 
 
-def test_the_daily_run_is_due_once_a_day(tmp_path: Path) -> None:
+def test_the_daily_run_is_due_after_midnight_utc(tmp_path: Path) -> None:
     worker = Worker(tmp_path / ".env", tmp_path, lambda: True)
-    now = time.time()
-    assert worker.is_due(now)
+    midnight = 20_000 * 86400
+    assert worker.is_due(midnight)
     state = tmp_path / collect.STATE_NAME
-    state.write_text(f'{{"last_full_run": {now - 3600}}}', encoding="utf-8")
-    assert not worker.is_due(now)
-    assert worker.is_due(now + 86400)
+    # late yesterday, so only minutes old
+    state.write_text(f'{{"last_full_run": {midnight - 600}}}', encoding="utf-8")
+    assert worker.is_due(midnight + 1)
+    state.write_text(f'{{"last_full_run": {midnight + 600}}}', encoding="utf-8")
+    assert not worker.is_due(midnight + 86399)
+    assert worker.is_due(midnight + 86400)
     worker.has_collectors = lambda: False
-    assert not worker.is_due(now + 86400)
+    assert not worker.is_due(midnight + 86400)
 
 
-def test_recent_files_mean_nothing_is_due(tmp_path: Path) -> None:
-    now = time.time()
-    for name, age in (("a_x", 600), ("b_x", 900), ("c_x", 9 * 86400)):
+def test_a_failed_attempt_is_retried_hourly_but_not_past_midnight(
+    tmp_path: Path,
+) -> None:
+    worker = Worker(tmp_path / ".env", tmp_path, lambda: True)
+    midnight = 20_000 * 86400
+    worker._last_daily = midnight - 60
+    assert not worker.is_due(midnight - 1)
+    assert worker.is_due(midnight)
+    worker._last_daily = midnight
+    assert not worker.is_due(midnight + 3599)
+    assert worker.is_due(midnight + 3600)
+
+
+def test_files_from_today_mean_nothing_is_due(tmp_path: Path) -> None:
+    midnight = 20_000 * 86400
+    for name, at in (("a_x", 600), ("b_x", 900), ("c_x", -9 * 86400)):
         path = tmp_path / f"{name}.parquet"
         path.touch()
-        os.utime(path, (now - age, now - age))
-    # no run has been recorded, but the data is from within the day
+        os.utime(path, (midnight + at, midnight + at))
+    # no run has been recorded, but the data is from today
     worker = Worker(
         tmp_path / ".env", tmp_path, lambda: True, lambda: collected_at(tmp_path)
     )
-    assert not worker.is_due(now)
-    assert worker.is_due(now + 86400)
+    assert not worker.is_due(midnight + 3600)
+    assert worker.is_due(midnight + 86400)

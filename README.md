@@ -32,7 +32,7 @@ This adds two pages to the dashboard:
 | Collectors (`/admin/`) | Set up a tool's credentials, choose which of its tables to collect, see how fresh each one is, page through its rows and run a collection |
 | Metrics (`/admin/metrics/`) | Filter the metrics by domain and data, edit one, try its query against your data and see the score, and run `metrics.py` |
 
-While it runs, it collects once a day, and straight away when you save a collector's credentials. Each collection is followed by `metrics.py`.
+While it runs, it collects once a day, just after midnight UTC, and straight away when you save a collector's credentials. Each collection is followed by `metrics.py`.
 
 Credentials are saved to `.env` in clear text and are never displayed again. Saving a metric overwrites its file in `metrics/`, so use git to review or undo a change. There is no sign-in, so with `--admin` the dashboard only listens on your own machine.
 

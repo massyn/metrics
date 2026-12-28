@@ -47,11 +47,13 @@ The collector takes the status of its worst table: never collected, stale (older
 
 While `python dashboard.py --admin` is running, it runs `collect.py`, which runs `posturecollect` and then `metrics.py`:
 
-- once a day, and at start-up if neither the last full run nor the files themselves are from the past 24 hours
+- once a day, just after midnight UTC, and at start-up if neither the last full run nor the files themselves are from today (UTC)
 - for one collector, as soon as its required credentials are saved or changed
 - when you press **Run now** or **Run all now**
 
 **Run metrics** on the Metrics page runs `metrics.py` on its own (`collect.py --metrics-only`).
+
+During a run a collector shows **Queued** until it starts and **Running** while it is being collected, as read from the run's log.
 
 Runs go one at a time, and each reads `.env` as it is then. **Last run** shows the log. Nothing is collected while the dashboard is stopped: to cover that, have a task scheduler run `python collect.py`. A lock stops it overlapping a run from the dashboard.
 
