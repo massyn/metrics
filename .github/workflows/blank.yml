@@ -28,12 +28,12 @@ jobs:
         run: cd docs && python generate.py
 
       - name: Build the site
-        run: cd docs && mkdocs build -f mkdocs.yml -d ../dist -c --no-directory-urls
+        run: cd docs && zensical build -f mkdocs.yml --clean
       
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: docs/site
 
       - name: Publish to GitHub Pages
         id: deployment

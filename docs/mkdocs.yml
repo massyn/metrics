@@ -1,6 +1,8 @@
 site_name: Cyber Metric Library
 site_description: Cyber Metric Library
 site_url: https://metrics.massyn.net/
+# pages are published as name.html, so existing links keep working
+use_directory_urls: false
 copyright: Copyright &copy; 2027 Phil Massyn - <a rel="me" href="https://aus.social/@massyn">Mastodon</a>
 
 nav:
@@ -28,10 +30,9 @@ theme:
     - navigation.footer
     - navigation.indexes
   name: material
+  variant: modern
 plugins:
   - search
-  - mermaid2
-  - mkdocs-video
 markdown_extensions:
   - toc:
       title: On this page
@@ -50,7 +51,7 @@ markdown_extensions:
       custom_fences:
         - name: mermaid
           class: mermaid
-          format: !!python/name:mermaid2.fence_mermaid_custom
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.caret
 extra:
   analytics:

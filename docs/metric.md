@@ -16,32 +16,36 @@
 
 {{ data['description'] }}
 
-## Meta Data
+## Details
 
 | Attribute | Value |
 |-----------|-------|
 |**Metric id**|`{{ data['metric_id'] }}`|
 |**Domain**|{{ data['domain'] }}|
-|**SLO**|{{ "{:.2f}".format(data['slo_min'] * 100) }}% - {{ "{:.2f}".format(data['slo'] * 100) }}%|
+|**Target**|{{ "{:g}".format(data['slo'] * 100) }}% (red below {{ "{:g}".format(data['slo_min'] * 100) }}%)|
 |**Weight**|{{ data['weight'] }}|
 |**Type**|{{ icon(data['type']) }}|
 
 {% for v in data['variants'] %}
-## `{{ v.filename }}`
+{% set tool = data['tools'][v.filename] %}
+{% set level = '###' if tool else '##' %}
+{% if tool %}
+## {{ tool }}
+{% endif %}
 
 {% if v.how %}
-### How we measure it
+{{ level }} How we measure it
 
 {{ v.how }}
 {% endif %}
 
 {% if v.query %}
-### Code
+{{ level }} Code
 
 ```sql
 {{ v.query }}
 ```
-{% else %}
+{% elif tool or not data['measured'] %}
 There is no query for this metric yet.
 {% endif %}
 {% endfor %}
