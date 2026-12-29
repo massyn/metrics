@@ -71,10 +71,10 @@ cp .githooks/commit-msg .git/hooks/commit-msg
 `python generate_documentation.py` rebuilds [00-docs/metrics.md](00-docs/metrics.md) after a metric changes. [A workflow](.github/workflows/blank.yml) publishes the site to GitHub Pages on every push to `main`. To preview the site:
 
 ```bash
-pip install -r docs/requirements.txt
+pip install -r docs/requirements.txt   # needs Python 3.12 or later
 cd docs
 python generate.py
-mkdocs serve
+zensical serve
 ```
 
 Report problems and suggest metrics in [GitHub Issues](https://github.com/massyn/metrics/issues). The code is under the [MIT licence](LICENSE).

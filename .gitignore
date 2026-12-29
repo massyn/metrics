@@ -1,4 +1,5 @@
 docs/docs/
+docs/site/
 data/
 # posturecollect default output when --output / POSTURE_OUTPUT is not set
 output/
