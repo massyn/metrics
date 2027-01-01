@@ -7,7 +7,7 @@ pyarrow
 Jinja2
 pytest
 urllib3>=2.8.1 # not directly required, pinned by Snyk to avoid a vulnerability
-flask>=3.1
+flask>=3.1.3
 flask-talisman>=1.1
 flask-wtf>=1.2
 gunicorn>=27.0.0
